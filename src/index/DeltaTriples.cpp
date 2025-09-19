@@ -8,6 +8,7 @@
 
 // You may not use this file except in compliance with the Apache 2.0 License,
 // which can be found in the `LICENSE` file at the root of the QLever project.
+// Copyright 2025, Bayerische Motoren Werke Aktiengesellschaft (BMW AG)
 
 #include "index/DeltaTriples.h"
 
@@ -160,9 +161,11 @@ void DeltaTriples::modifyTriplesImpl(CancellationHandle cancellationHandle,
   AD_EXPENSIVE_CHECK(ql::ranges::is_sorted(triples));
   AD_EXPENSIVE_CHECK(std::unique(triples.begin(), triples.end()) ==
                      triples.end());
-  std::erase_if(triples, [&targetMap](const IdTriple<0>& triple) {
-    return targetMap.contains(triple);
-  });
+  triples.erase(std::remove_if(triples.begin(), triples.end(),
+                                [&targetMap](const IdTriple<0>& triple) {
+                                  return targetMap.contains(triple);
+                                }),
+                 triples.end());
   ql::ranges::for_each(triples, [this, &inverseMap](const IdTriple<0>& triple) {
     auto handle = inverseMap.find(triple);
     if (handle != inverseMap.end()) {
